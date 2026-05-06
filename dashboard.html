@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | GrowthX Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/index.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.0.18/index.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #22c55e;
+            --bg: #020617;
+            --sidebar: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .sidebar-header { padding: 2rem; text-align: center; border-bottom: 1px solid var(--border); }
+        .logo { font-family: 'Poppins'; font-weight: 800; font-size: 1.5rem; }
+        .logo span { color: var(--primary); }
+
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 1.5rem; }
+        .nav-group { margin-bottom: 1.5rem; }
+        .nav-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.8rem; display: block; padding-left: 0.5rem; }
+        
+        .nav-item { padding: 12px 16px; border-radius: 8px; cursor: pointer; transition: 0.3s; color: var(--text-muted); display: flex; align-items: center; gap: 12px; margin-bottom: 4px; font-size: 0.9rem; }
+        .nav-item:hover, .nav-item.active { background: rgba(34, 197, 94, 0.1); color: var(--primary); }
+
+        /* Main */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .topbar { height: 70px; background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; }
+        
+        .content-area { flex: 1; overflow-y: auto; padding: 2.5rem; }
+
+        /* Cards & UI */
+        .card { background: var(--card); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        
+        .btn { padding: 10px 20px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; transition: 0.3s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: white; }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.85rem; }
+        input, textarea, select { width: 100%; padding: 10px; background: #020617; border: 1px solid var(--border); border-radius: 6px; color: white; outline: none; }
+        input:focus { border-color: var(--primary); }
+
+        .hidden { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; color: var(--text-muted); font-size: 0.8rem; padding: 12px; border-bottom: 1px solid var(--border); }
+        td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+
+        .preview-img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; margin-top: 10px; border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+    <script>
+        if (localStorage.getItem('gx_logged_in') !== 'true') window.location.href = 'admin-login.html';
+    </script>
+
+    <div class="sidebar">
+        <div class="sidebar-header"><div class="logo">GROWTH<span>X</span></div><small style="color:var(--text-muted)">ADMIN PANEL v2.5</small></div>
+        <div class="sidebar-nav">
+            <div class="nav-group">
+                <span class="nav-label">Core</span>
+                <div class="nav-item active" onclick="showSection('dashboard')">🏠 Dashboard</div>
+                <div class="nav-item" onclick="showSection('messages')">📬 Messages</div>
+            </div>
+            <div class="nav-group">
+                <span class="nav-label">Content</span>
+                <div class="nav-item" onclick="showSection('portfolio')">💼 Portfolio</div>
+                <div class="nav-item" onclick="showSection('blogs')">📰 Blog Posts</div>
+                <div class="nav-item" onclick="showSection('testimonials')">💬 Testimonials</div>
+                <div class="nav-item" onclick="showSection('skills')">📊 Skills</div>
+            </div>
+            <div class="nav-group">
+                <span class="nav-label">System</span>
+                <div class="nav-item" onclick="showSection('appearance')">🎨 Appearance</div>
+                <div class="nav-item" onclick="showSection('settings')">⚙️ Settings</div>
+                <div class="nav-item" onclick="logout()" style="color:#ef4444">🚪 Logout</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="topbar">
+            <div style="font-weight:600">Admin Control Center</div>
+            <a href="index.html" target="_blank" class="btn btn-outline" style="font-size:0.8rem">👁️ View Website</a>
+        </div>
+
+        <div class="content-area">
+            <!-- DASHBOARD -->
+            <div id="sec-dashboard" class="sec">
+                <h1>Dashboard Overview</h1><br>
+                <div class="grid">
+                    <div class="card"><small>Total Projects</small><h2 id="st-p">0</h2></div>
+                    <div class="card"><small>Blog Posts</small><h2 id="st-b">0</h2></div>
+                    <div class="card"><small>Testimonials</small><h2 id="st-t">0</h2></div>
+                    <div class="card"><small>Skills</small><h2 id="st-s">0</h2></div>
+                </div>
+            </div>
+
+            <!-- PORTFOLIO -->
+            <div id="sec-portfolio" class="sec hidden">
+                <div style="display:flex; justify-content:space-between"><h1>Portfolio</h1><button class="btn btn-primary" onclick="toggleForm('f-p')">+ Add Project</button></div>
+                <div id="f-p" class="card hidden">
+                    <form onsubmit="saveData(event, 'projects')">
+                        <div class="form-group"><label>Title</label><input type="text" id="p-title" required></div>
+                        <div class="form-group"><label>Image</label><input type="file" onchange="hImg(this, 'p-pre')"><div id="p-pre"></div></div>
+                        <div class="form-group"><label>Category</label><input type="text" id="p-tag"></div>
+                        <div class="form-group"><label>Description</label><textarea id="p-desc"></textarea></div>
+                        <button type="submit" class="btn btn-primary">Save Project</button>
+                    </form>
+                </div>
+                <div class="card"><table id="t-p"></table></div>
+            </div>
+
+            <!-- BLOGS -->
+            <div id="sec-blogs" class="sec hidden">
+                <div style="display:flex; justify-content:space-between"><h1>Blogs</h1><button class="btn btn-primary" onclick="toggleForm('f-b')">+ New Blog</button></div>
+                <div id="f-b" class="card hidden">
+                    <form onsubmit="saveData(event, 'blogs')">
+                        <div class="form-group"><label>Title</label><input type="text" id="b-title" required></div>
+                        <div class="form-group"><label>Banner</label><input type="file" onchange="hImg(this, 'b-pre')"><div id="b-pre"></div></div>
+                        <div class="form-group"><label>Summary</label><textarea id="b-desc"></textarea></div>
+                        <button type="submit" class="btn btn-primary">Publish</button>
+                    </form>
+                </div>
+                <div class="card"><table id="t-b"></table></div>
+            </div>
+
+            <!-- TESTIMONIALS -->
+            <div id="sec-testimonials" class="sec hidden">
+                <div style="display:flex; justify-content:space-between"><h1>Testimonials</h1><button class="btn btn-primary" onclick="toggleForm('f-t')">+ Add Review</button></div>
+                <div id="f-t" class="card hidden">
+                    <form onsubmit="saveData(event, 'testimonials')">
+                        <div class="form-group"><label>Client Name</label><input type="text" id="t-name" required></div>
+                        <div class="form-group"><label>Rating (1-5)</label><input type="number" id="t-rate" min="1" max="5" value="5"></div>
+                        <div class="form-group"><label>Feedback</label><textarea id="t-text" required></textarea></div>
+                        <button type="submit" class="btn btn-primary">Save Review</button>
+                    </form>
+                </div>
+                <div class="card"><table id="t-t"></table></div>
+            </div>
+
+            <!-- SKILLS -->
+            <div id="sec-skills" class="sec hidden">
+                <div style="display:flex; justify-content:space-between"><h1>Skills</h1><button class="btn btn-primary" onclick="toggleForm('f-s')">+ Add Skill</button></div>
+                <div id="f-s" class="card hidden">
+                    <form onsubmit="saveData(event, 'skills')">
+                        <div class="form-group"><label>Skill Name</label><input type="text" id="s-name" required></div>
+                        <div class="form-group"><label>Percentage</label><input type="number" id="s-val" min="0" max="100" required></div>
+                        <button type="submit" class="btn btn-primary">Save Skill</button>
+                    </form>
+                </div>
+                <div class="card"><table id="t-s"></table></div>
+            </div>
+
+            <!-- APPEARANCE -->
+            <div id="sec-appearance" class="sec hidden">
+                <h1>Theme & Appearance</h1><br>
+                <div class="card">
+                    <form onsubmit="saveAppearance(event)">
+                        <div class="form-group">
+                            <label>Primary Theme Color</label>
+                            <input type="color" id="app-color" value="#22c55e">
+                        </div>
+                        <div class="form-group">
+                            <label>Website Font</label>
+                            <select id="app-font">
+                                <option value="'Inter', sans-serif">Inter (Default)</option>
+                                <option value="'Poppins', sans-serif">Poppins</option>
+                                <option value="'Roboto', sans-serif">Roboto</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="sec-settings" class="sec hidden">
+                <h1>Settings</h1><br>
+                <div class="card">
+                    <form onsubmit="saveSettings(event)">
+                        <div class="form-group"><label>Website Name</label><input type="text" id="set-name" value="GrowthX Portfolio" required></div>
+                        <div class="form-group"><label>Admin Email</label><input type="email" id="set-email" value="admin@growthx.com" required></div>
+                        <div class="form-group"><label>SEO Title / Tagline</label><input type="text" id="set-seo" value="AI-Powered Marketing Expert" required></div>
+                        <button type="submit" class="btn btn-primary">Update Website Settings</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- MESSAGES -->
+            <div id="sec-messages" class="sec hidden">
+                <h1>Inquiries</h1><br>
+                <div class="card"><table id="t-m"></table></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let store = {
+            projects: JSON.parse(localStorage.getItem('gx_projects')) || [],
+            blogs: JSON.parse(localStorage.getItem('gx_blogs')) || [],
+            skills: JSON.parse(localStorage.getItem('gx_skills')) || [],
+            testimonials: JSON.parse(localStorage.getItem('gx_test')) || [],
+            messages: JSON.parse(localStorage.getItem('gx_messages')) || []
+        };
+
+        function showSection(id) {
+            document.querySelectorAll('.sec').forEach(s => s.classList.add('hidden'));
+            document.getElementById('sec-' + id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(event) event.currentTarget.classList.add('active');
+            render();
+        }
+
+        function toggleForm(id) { document.getElementById(id).classList.toggle('hidden'); }
+
+        let tImg = '';
+        function hImg(input, target) {
+            const f = input.files[0];
+            if(f) {
+                const r = new FileReader();
+                r.onload = (e) => {
+                    tImg = e.target.result;
+                    document.getElementById(target).innerHTML = `<img src="${tImg}" class="preview-img">`;
+                };
+                r.readAsDataURL(f);
+            }
+        }
+
+        function saveData(e, type) {
+            e.preventDefault();
+            const id = Date.now();
+            if(type === 'projects') {
+                store.projects.push({ id, title: document.getElementById('p-title').value, img: tImg, tag: document.getElementById('p-tag').value, desc: document.getElementById('p-desc').value });
+                localStorage.setItem('gx_projects', JSON.stringify(store.projects));
+                toggleForm('f-p');
+            } else if(type === 'blogs') {
+                store.blogs.push({ id, title: document.getElementById('b-title').value, img: tImg, desc: document.getElementById('b-desc').value, date: new Date().toLocaleDateString() });
+                localStorage.setItem('gx_blogs', JSON.stringify(store.blogs));
+                toggleForm('f-b');
+            } else if(type === 'skills') {
+                store.skills.push({ id, name: document.getElementById('s-name').value, val: document.getElementById('s-val').value });
+                localStorage.setItem('gx_skills', JSON.stringify(store.skills));
+                toggleForm('f-s');
+            } else if(type === 'testimonials') {
+                store.testimonials.push({ id, name: document.getElementById('t-name').value, rate: document.getElementById('t-rate').value, text: document.getElementById('t-text').value });
+                localStorage.setItem('gx_test', JSON.stringify(store.testimonials));
+                toggleForm('f-t');
+            }
+            e.target.reset(); tImg = ''; render();
+        }
+
+        function del(id, type) {
+            store[type] = store[type].filter(x => x.id !== id);
+            localStorage.setItem('gx_' + (type === 'testimonials' ? 'test' : type), JSON.stringify(store[type]));
+            render();
+        }
+
+        function saveAppearance(e) {
+            e.preventDefault();
+            const appearance = {
+                color: document.getElementById('app-color').value,
+                font: document.getElementById('app-font').value
+            };
+            localStorage.setItem('gx_appearance', JSON.stringify(appearance));
+            alert('Appearance settings saved! Refresh your website to see changes.');
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            const settings = {
+                name: document.getElementById('set-name').value,
+                email: document.getElementById('set-email').value,
+                seo: document.getElementById('set-seo').value
+            };
+            localStorage.setItem('gx_settings', JSON.stringify(settings));
+            alert('Settings Saved! Your website title and brand name have been updated.');
+        }
+
+        function render() {
+            // Update Stats
+            if(document.getElementById('st-p')) document.getElementById('st-p').innerText = store.projects.length;
+            if(document.getElementById('st-b')) document.getElementById('st-b').innerText = store.blogs.length;
+            if(document.getElementById('st-t')) document.getElementById('st-t').innerText = store.testimonials.length;
+            if(document.getElementById('st-s')) document.getElementById('st-s').innerText = store.skills.length;
+            if(document.getElementById('st-m')) document.getElementById('st-m').innerText = store.messages.length;
+
+            // Render Tables
+            document.getElementById('t-p').innerHTML = store.projects.map(p => `<tr><td><img src="${p.img}" style="width:30px"></td><td>${p.title}</td><td><button class="btn btn-danger" style="padding:4px 8px" onclick="del(${p.id}, 'projects')">Del</button></td></tr>`).join('');
+            document.getElementById('t-b').innerHTML = store.blogs.map(b => `<tr><td><img src="${b.img}" style="width:30px"></td><td>${b.title}</td><td><button class="btn btn-danger" style="padding:4px 8px" onclick="del(${b.id}, 'blogs')">Del</button></td></tr>`).join('');
+            document.getElementById('t-s').innerHTML = store.skills.map(s => `<tr><td>${s.name}</td><td>${s.val}%</td><td><button class="btn btn-danger" style="padding:4px 8px" onclick="del(${s.id}, 'skills')">Del</button></td></tr>`).join('');
+            document.getElementById('t-t').innerHTML = store.testimonials.map(t => `<tr><td>${t.name}</td><td>${t.rate}★</td><td><button class="btn btn-danger" style="padding:4px 8px" onclick="del(${t.id}, 'testimonials')">Del</button></td></tr>`).join('');
+            
+            // Render Messages
+            document.getElementById('t-m').innerHTML = `<tr><th>Date</th><th>From</th><th>Message</th><th>Action</th></tr>` + 
+                store.messages.map(m => `<tr>
+                    <td>${m.date}</td>
+                    <td><b>${m.name}</b><br><small>${m.email}</small></td>
+                    <td>${m.msg}</td>
+                    <td><button class="btn btn-danger" style="padding:4px 8px" onclick="del(${m.id}, 'messages')">Del</button></td>
+                </tr>`).join('');
+        }
+
+        function logout() { localStorage.removeItem('gx_logged_in'); window.location.href = 'admin-login.html'; }
+        render();
+    </script>
+</body>
+</html>
